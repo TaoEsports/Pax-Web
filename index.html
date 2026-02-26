@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Paxilard — GFX Artist Portfolio & Shop</title>
+
+  <!-- Tailwind + GSAP -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif']
+          },
+          colors: {
+            primary: '#00f0ff',
+            secondary: '#7000ff',
+            dark: '#0a0a0a',
+            darker: '#050505'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { cursor: none !important; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0a0a0a;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Noise */
+    .noise {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg,#00f0ff 0%,#7000ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    img { background-color: #ffffff !important; }
+
+    .img-wrapper {
+      background: linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+      padding: 20px; border-radius: 16px;
+      border: 2px solid rgba(0,240,255,0.3);
+      box-shadow: 0 0 30px rgba(0,240,255,0.2), inset 0 0 60px rgba(0,240,255,0.05);
+    }
+
+    .img-container {
+      position: relative; overflow: hidden; border-radius: 12px; background: #ffffff !important;
+    }
+
+    .img-container img {
+      display:block; width:100%; height:100%; object-fit:cover; border-radius:8px;
+      transition: opacity .3s ease, transform .5s ease;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .work-card {
+      transition: all .5s cubic-bezier(.4,0,.2,1);
+      border-radius: 20px; overflow: hidden;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(0,240,255,0.2);
+      opacity: 1; visibility: visible;
+      position: relative;
+    }
+
+    .work-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 25px 50px rgba(0,240,255,0.3); }
+    .work-card:hover .work-overlay { opacity: 1; }
+    .work-card:hover .img-container img { transform: scale(1.1); }
+
+    /* Cursor */
+    .custom-cursor { width:12px; height:12px; border:2px solid #00f0ff; border-radius:50%; position:fixed; pointer-events:none; z-index:10000; transform:translate(-50%,-50%); transition: width .2s,height .2s,background .2s; mix-blend-mode:difference; }
+    .custom-cursor.hover { width:30px; height:30px; background: rgba(0,240,255,0.3); border-color:transparent; }
+    .cursor-dot { width:4px; height:4px; background:#00f0ff; border-radius:50%; position:fixed; pointer-events:none; z-index:10001; transform:translate(-50%,-50%); }
+    .cursor-glow { width:60px; height:60px; background: radial-gradient(circle, rgba(0,240,255,0.3) 0%, transparent 70%); position:fixed; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:opacity .3s; }
+
+    .light-orb { position:fixed; border-radius:50%; filter:blur(100px); pointer-events:none; z-index:0; opacity:.4; }
+    .orb-1 { width:400px;height:400px;background:#00f0ff;top:10%;left:5%; animation:float 15s ease-in-out infinite; }
+    .orb-2 { width:350px;height:350px;background:#7000ff;top:50%;right:5%; animation:float 18s ease-in-out infinite reverse; }
+    .orb-3 { width:300px;height:300px;background:#ff00ff;bottom:10%;left:30%; animation:float 20s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translate(0,0) scale(1);} 33%{transform:translate(50px,-50px) scale(1.1);} 66%{transform:translate(-30px,30px) scale(.9);} }
+
+    .nav-link { position:relative; }
+    .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:#00f0ff; transition:width .3s; box-shadow:0 0 10px #00f0ff; }
+    .nav-link:hover::after { width:100%; }
+
+    .service-card { border:1px solid rgba(0,240,255,0.2); transition:all .4s; overflow:hidden; border-radius:20px; background:rgba(255,255,255,0.03); opacity:1; visibility:visible; }
+    .service-card:hover { border-color:#00f0ff; transform:translateY(-5px); box-shadow:0 25px 50px rgba(0,240,255,0.2); }
+
+    .btn-primary { background: linear-gradient(135deg,#00f0ff 0%,#00c3cc 100%); color:#0a0a0a; font-weight:700; position:relative; overflow:hidden; transition:all .3s; }
+    .btn-primary::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent); transition:left .5s; }
+    .btn-primary:hover::before { left:100%; }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,240,255,0.4); }
+
+    .price-tag { background: rgba(0,240,255,0.15); border:1px solid rgba(0,240,255,0.5); color:#00f0ff; font-weight:700; }
+
+    .modal { display:none; position:fixed; inset:0; z-index:9990; justify-content:center; align-items:center; opacity:0; transition:opacity .3s; }
+    .modal.active { display:flex; opacity:1; }
+
+    .currency-select {
+      background: rgba(0,0,0,0.8); border:1px solid rgba(0,240,255,0.5); color:#00f0ff; padding:10px 16px; border-radius:20px; font-size:14px; cursor:pointer; font-weight:600; outline:none; appearance:none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300f0ff' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; transition:all .3s;
+    }
+    .currency-select:hover { border-color:#00f0ff; box-shadow:0 0 20px rgba(0,240,255,0.3); }
+
+    .form-select { background: rgba(20,20,20,0.9); border:1px solid rgba(255,255,255,0.3); color:#fff; padding:14px 18px; border-radius:12px; width:100%; font-size:16px; cursor:pointer; outline:none; appearance:none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2300f0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 16px center; padding-right:48px; transition:all .3s; }
+    .form-select:hover { border-color: rgba(0,240,255,0.6); }
+    .form-select:focus { border-color:#00f0ff; box-shadow:0 0 20px rgba(0,240,255,0.2); }
+
+    .filter-btn { transition:all .3s; border-radius:9999px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:white; padding:10px 24px; }
+    .filter-btn.active { background:#00f0ff; color:#000; border-color:#00f0ff; font-weight:700; }
+    .filter-btn:hover:not(.active) { border-color:#00f0ff; color:#00f0ff; }
+
+    .form-input { background: rgba(20,20,20,0.9); border:1px solid rgba(255,255,255,0.2); color:white; padding:14px 18px; border-radius:12px; width:100%; transition:all .3s; font-size:16px; }
+    .form-input:focus { outline:none; border-color:#00f0ff; box-shadow:0 0 20px rgba(0,240,255,0.15); }
+    .form-input::placeholder { color: rgba(255,255,255,0.4); }
+
+    .hero-glow { position:absolute; width:600px; height:600px; background: radial-gradient(circle, rgba(0,240,255,0.15) 0%, transparent 60%); top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:0; animation:pulse-glow 4s ease-in-out infinite; }
+    @keyframes pulse-glow { 0%,100%{opacity:.3; transform:translate(-50%,-50%) scale(1);} 50%{opacity:.6; transform:translate(-50%,-50%) scale(1.1);} }
+
+    .work-overlay { position:absolute; inset:0; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, transparent 100%); opacity:0; transition:opacity .3s; display:flex; flex-direction:column; justify-content:flex-end; padding:24px; z-index:3; pointer-events:none; }
+    .visible { opacity:1 !important; }
+    
+    .jersey-card .img-container { aspect-ratio: 16/9 !important; }
+    .jersey-card img { object-fit: contain !important; background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%) !important; }
+
+    .work-overlay { justify-content: flex-end; align-items: flex-start; padding-bottom: 30px; }
+    .work-overlay .category-text { font-size: 1.125rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700; color: #00f0ff; margin: 0; }
+
+    /* Admin Button */
+    .admin-login-btn {
+      position: fixed; bottom: 15px; left: 15px;
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.3);
+      padding: 6px 12px; border-radius: 4px; font-size: 11px;
+      cursor: pointer; z-index: 50; border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s; font-weight: 500; letter-spacing: 0.05em;
+    }
+    .admin-login-btn:hover { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); }
+
+    /* Admin Controls */
+    .admin-controls { display: none; position: fixed; bottom: 15px; left: 15px; z-index: 9997; gap: 8px; flex-direction: column; align-items: flex-start; }
+    .admin-mode .admin-controls { display: flex; }
+    
+    .admin-btn {
+      background: #00f0ff; color: black; padding: 10px 20px;
+      border-radius: 20px; font-weight: 700; font-size: 13px;
+      cursor: pointer; border: none; box-shadow: 0 4px 15px rgba(0,240,255,0.3);
+      transition: all 0.3s;
+    }
+    .admin-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,240,255,0.5); }
+    .admin-btn.secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); box-shadow: none; }
+    .admin-btn.secondary:hover { background: rgba(255,255,255,0.2); }
+    .admin-btn.logout { background: #ff4444; color: white; box-shadow: 0 4px 15px rgba(255,68,68,0.3); }
+    .admin-btn.logout:hover { box-shadow: 0 6px 20px rgba(255,68,68,0.5); }
+
+    .admin-mode .admin-login-btn { display: none; }
+
+    /* Delete button on cards */
+    .delete-btn {
+      display: none; position: absolute; top: 30px; right: 30px;
+      background: #ff4444; color: white; width: 32px; height: 32px;
+      border-radius: 50%; border: none; cursor: pointer; z-index: 10;
+      font-size: 16px; font-weight: bold; align-items: center; justify-content: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+    .admin-mode .delete-btn { display: flex; }
+    .delete-btn:hover { background: #ff6666; transform: scale(1.1); }
+
+    /* Price edit in service cards */
+    .price-edit { display: none; background: transparent; border: 1px solid #00f0ff; color: #00f0ff; width: 60px; padding: 4px 8px; border-radius: 6px; font-size: 14px; font-weight: 700; text-align: center; }
+    .admin-mode .price-edit { display: inline-block; }
+    .admin-mode .price-display { display: none; }
+    
+    .service-desc-edit { display: none; width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 8px; border-radius: 6px; font-size: 14px; margin-top: 8px; resize: vertical; min-height: 60px; }
+    .admin-mode .service-desc-edit { display: block; }
+    .admin-mode .service-desc { display: none; }
+    
+    .edit-indicator { display: none; position: absolute; top: 10px; right: 10px; background: #00f0ff; color: black; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .admin-mode .service-card { position: relative; }
+    .admin-mode .edit-indicator { display: block; }
+
+    .add-work-form { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+    
+    /* Loading state */
+    .loading { display: flex; justify-content: center; align-items: center; height: 200px; color: #00f0ff; font-size: 1.5rem; }
+  </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-primary selection:text-black">
+
+  <!-- Admin Login Button -->
+  <button class="admin-login-btn" onclick="openAdminLogin()">admin</button>
+  
+  <!-- Admin Controls -->
+  <div class="admin-controls">
+    <button class="admin-btn" onclick="openAddWorkModal()">+ Add Work</button>
+    <button class="admin-btn secondary" onclick="openEditPricesModal()">Edit Prices</button>
+    <button class="admin-btn logout" onclick="logoutAdmin()">Logout</button>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="customCursor"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Noise -->
+  <div class="noise"></div>
+
+  <!-- Ambient Orbs -->
+  <div class="light-orb orb-1"></div>
+  <div class="light-orb orb-2"></div>
+  <div class="light-orb orb-3"></div>
+
+  <!-- Currency Selector -->
+  <div class="fixed top-24 right-6 z-50 glass px-4 py-2 rounded-full flex items-center gap-2">
+    <span class="text-xs text-gray-400 uppercase tracking-wider">Currency:</span>
+    <select id="currencySelect" class="currency-select" onchange="updatePrices()">
+      <option value="USD">USD ($)</option>
+      <option value="AUD">AUD (A$)</option>
+      <option value="NZD">NZD (NZ$)</option>
+      <option value="GBP">GBP (£)</option>
+      <option value="EUR">EUR (€)</option>
+      <option value="CAD">CAD (C$)</option>
+      <option value="JPY">JPY (¥)</option>
+      <option value="SGD">SGD (S$)</option>
+      <option value="CHF">CHF (Fr)</option>
+      <option value="SEK">SEK (kr)</option>
+    </select>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 w-full z-50 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="#" class="font-display text-2xl font-bold tracking-tighter hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">PAXILARD<span class="text-primary">.</span></a>
+
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#work" class="nav-link text-sm uppercase tracking-widest text-gray-400 hover:text-white transition-colors hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">Work</a>
+        <a href="#shop" class="nav-link text-sm uppercase tracking-widest text-gray-400 hover:text-white transition-colors hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">Shop</a>
+        <a href="#order" class="nav-link text-sm uppercase tracking-widest text-gray-400 hover:text-white transition-colors hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">Order</a>
+        <button onclick="playClickSound(); openOrderModal()" class="btn-primary px-6 py-2 rounded-full text-sm hover-trigger" onmouseenter="playHoverSound()">Commission Now</button>
+      </div>
+
+      <button class="md:hidden text-white hover-trigger" onclick="playClickSound(); toggleMobileMenu()">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl hidden flex-col items-center justify-center gap-8">
+    <a href="#work" onclick="playClickSound(); toggleMobileMenu()" class="text-2xl font-display hover-trigger">Work</a>
+    <a href="#shop" onclick="playClickSound(); toggleMobileMenu()" class="text-2xl font-display hover-trigger">Shop</a>
+    <a href="#order" onclick="playClickSound(); toggleMobileMenu()" class="text-2xl font-display hover-trigger">Order</a>
+    <button onclick="playClickSound(); openOrderModal(); toggleMobileMenu()" class="btn-primary px-8 py-3 rounded-full hover-trigger">Commission Now</button>
+  </div>
+
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+    <div class="hero-glow"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-6 text-center">
+      <div class="mb-6 inline-block">
+        <span class="px-4 py-2 rounded-full border border-primary/50 text-xs uppercase tracking-widest text-primary bg-primary/10">Available for Commissions</span>
+      </div>
+
+      <h1 class="font-display text-7xl md:text-9xl lg:text-[12rem] font-black leading-none mb-8 tracking-tighter text-white">PAXILARD</h1>
+
+      <p class="text-gray-300 text-lg md:text-2xl max-w-2xl mx-auto mb-12 leading-relaxed font-light">
+        Premium GFX design for content creators, esports teams, and brands. Professional thumbnails, banners, jerseys, and more.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <button onclick="playClickSound(); openOrderModal()" class="btn-primary px-8 py-4 rounded-full text-lg flex items-center gap-2 hover-trigger" onmouseenter="playHoverSound()">
+          <span>Commission Now</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </button>
+        <a href="#work" onclick="playClickSound()" class="px-8 py-4 rounded-full border border-white/30 text-white hover:bg-white/10 transition-all hover-trigger" onmouseenter="playHoverSound()">View Portfolio</a>
+      </div>
+
+      <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto">
+        <div class="text-center"><div class="text-3xl font-display font-bold text-primary">200+</div><div class="text-sm text-gray-400 uppercase tracking-wider mt-1">Projects</div></div>
+        <div class="text-center"><div class="text-3xl font-display font-bold text-primary">50+</div><div class="text-sm text-gray-400 uppercase tracking-wider mt-1">Clients</div></div>
+        <div class="text-center"><div class="text-3xl font-display font-bold text-primary">4</div><div class="text-sm text-gray-400 uppercase tracking-wider mt-1">Years Exp</div></div>
+        <div class="text-center"><div class="text-3xl font-display font-bold text-primary">24h</div><div class="text-sm text-gray-400 uppercase tracking-wider mt-1">Avg Delivery</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Merch Banner -->
+  <section id="shop" class="py-20 relative z-10">
+    <div class="max-w-6xl mx-auto px-6">
+      <a href="https://imag1ne-shop.fourthwall.com/" target="_blank" class="block merch-banner relative group cursor-pointer hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">
+        <div class="img-container aspect-[3/1]">
+          <img src="https://i.postimg.cc/mZ8KSz4t/BANNERSS.png" alt="IMAG1NE Merch">
+        </div>
+        <div class="absolute bottom-6 left-6 z-10">
+          <div class="glass px-6 py-3 rounded-full inline-flex items-center gap-3 group-hover:bg-primary/20 transition-all border border-primary/30">
+            <span class="text-white font-semibold">Buy IMAG1NE merch today — Official store</span>
+            <svg class="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Services & Pricing -->
+  <section id="services" class="py-32 relative z-10" style="background:#080808;">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="font-display text-4xl md:text-5xl font-bold mb-4 text-white">Services & Pricing</h2>
+        <p class="text-gray-400">Professional GFX at affordable prices. All prices in <span id="currentCurrency" class="text-primary font-semibold">USD</span>.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="servicesGrid">
+        <div class="loading">Loading services...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Work Portfolio -->
+  <section id="work" class="py-32 relative z-10" style="background:#0a0a0a;">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+        <div>
+          <h2 class="font-display text-4xl md:text-5xl font-bold mb-4 text-white">Selected Work</h2>
+          <p class="text-gray-400 max-w-xl">Browse by category to see specific examples of my work.</p>
+        </div>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="flex flex-wrap gap-3 mb-12">
+        <button onclick="playClickSound(); filterWork('all')" class="filter-btn active hover-trigger" data-filter="all" onmouseenter="playHoverSound()">All</button>
+        <button onclick="playClickSound(); filterWork('pfp')" class="filter-btn hover-trigger" data-filter="pfp" onmouseenter="playHoverSound()">PFPs</button>
+        <button onclick="playClickSound(); filterWork('thumbnails')" class="filter-btn hover-trigger" data-filter="thumbnails" onmouseenter="playHoverSound()">Thumbnails</button>
+        <button onclick="playClickSound(); filterWork('banners')" class="filter-btn hover-trigger" data-filter="banners" onmouseenter="playHoverSound()">Banners</button>
+        <button onclick="playClickSound(); filterWork('posters')" class="filter-btn hover-trigger" data-filter="posters" onmouseenter="playHoverSound()">Posters</button>
+        <button onclick="playClickSound(); filterWork('jerseys')" class="filter-btn hover-trigger" data-filter="jerseys" onmouseenter="playHoverSound()">Jerseys</button>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="workGrid">
+        <div class="loading">Loading portfolio...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Form -->
+  <section id="order" class="py-32 relative z-10" style="background:#080808;">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="text-center mb-12">
+        <h2 class="font-display text-4xl md:text-5xl font-bold mb-4 text-white">Place Your Order</h2>
+        <p class="text-gray-400">Fill out the form below. I'll get back to you within 24 hours.</p>
+      </div>
+
+      <form id="orderForm" onsubmit="submitOrder(event)" class="glass rounded-2xl p-8 md:p-12 border border-white/10 bg-gray-900/50">
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div><label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Your Name</label><input type="text" name="name" required class="form-input" placeholder="John Doe"></div>
+          <div><label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Discord</label><input type="text" name="discord" required class="form-input" placeholder="username#0000"></div>
+        </div>
+
+        <div class="mb-6"><label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Email</label><input type="email" name="email" class="form-input" placeholder="email@example.com (optional)"></div>
+
+        <div class="mb-6"><label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Service</label>
+          <select name="service" id="formService" required class="form-select" onchange="updateFormPrice()">
+            <option value="">Select a service...</option>
+          </select>
+        </div>
+
+        <div class="mb-6"><label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Project Details</label><textarea name="details" rows="5" required class="form-input" placeholder="Describe what you need: style, colors, text, references, deadline..."></textarea></div>
+
+        <div class="mb-6"><label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Reference Links (optional)</label><input type="text" name="references" class="form-input" placeholder="Links to styles you like"></div>
+
+        <div class="flex items-center justify-between p-4 rounded-lg bg-black/30 border border-white/10 mb-6">
+          <span class="text-gray-400">Estimated Price:</span>
+          <span id="formPrice" class="font-display text-2xl font-bold text-primary">Select a service</span>
+        </div>
+
+        <button type="submit" class="w-full btn-primary py-4 rounded-full text-lg font-bold hover-trigger" onmouseenter="playHoverSound()">Submit Order</button>
+        <p class="text-center text-gray-500 text-sm mt-4">Payment via PayPal, Crypto, or Card after we confirm details.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-12 relative z-10" style="background:#0a0a0a;">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="font-display text-2xl font-bold tracking-tighter text-white">PAXILARD<span class="text-primary">.</span></div>
+      <div class="text-gray-500 text-sm">© 2024 Paxilard. All rights reserved.</div>
+      <div class="flex gap-6 text-sm text-gray-400">
+        <a href="https://twitter.com/paxilard" target="_blank" class="hover:text-primary transition-colors hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">Twitter</a>
+        <a href="https://www.behance.net/paxilard" target="_blank" class="hover:text-primary transition-colors hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">Behance</a>
+        <a href="https://imag1ne-shop.fourthwall.com/" target="_blank" class="hover:text-primary transition-colors hover-trigger" onmouseenter="playHoverSound()" onclick="playClickSound()">Merch</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="modal fixed inset-0 z-[9999] items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+    <div class="glass rounded-2xl max-w-md w-full p-8 relative border border-white/10 bg-gray-900/90">
+      <button onclick="closeAdminLogin()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      
+      <h3 class="font-display text-2xl font-bold mb-2 text-white text-center">Admin Access</h3>
+      <p class="text-gray-400 text-sm mb-6 text-center">Enter password to manage portfolio</p>
+      
+      <form onsubmit="checkAdminPassword(event)" class="space-y-4">
+        <input type="password" id="adminPassword" placeholder="Password" required class="form-input text-center text-lg tracking-widest">
+        <button type="submit" class="w-full btn-primary py-3 rounded-full font-bold">Login</button>
+      </form>
+      
+      <p id="adminError" class="text-red-500 text-sm text-center mt-4 hidden">Incorrect password</p>
+    </div>
+  </div>
+
+  <!-- Add Work Modal -->
+  <div id="addWorkModal" class="modal fixed inset-0 z-[9999] items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+    <div class="glass rounded-2xl max-w-lg w-full p-8 relative border border-white/10 bg-gray-900/90 max-h-[90vh] overflow-y-auto">
+      <button onclick="closeAddWorkModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      
+      <h3 class="font-display text-2xl font-bold mb-2 text-white">Add New Work</h3>
+      <p class="text-gray-400 text-sm mb-6">Add a new portfolio item</p>
+      
+      <form onsubmit="addNewWork(event)" class="add-work-form">
+        <div>
+          <label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Image URL</label>
+          <input type="url" name="imageUrl" id="workImageUrl" placeholder="https://i.postimg.cc/..." required class="form-input">
+        </div>
+        
+        <div>
+          <label class="block text-sm uppercase tracking-widest text-gray-400 mb-2">Category</label>
+          <select name="category" id="workCategory" required class="form-select">
+            <option value="">Select category...</option>
+            <option value="pfp">PFP / Logo</option>
+            <option value="thumbnails">Thumbnail</option>
+            <option value="banners">Banner</option>
+            <option value="posters">Poster</option>
+            <option value="jerseys">Jersey / Poster</option>
+          </select>
+        </div>
+        
+        <div class="p-4 rounded-lg bg-black/30 border border-white/10">
+          <p class="text-gray-400 text-sm">Preview:</p>
+          <div id="imagePreview" class="mt-2 rounded-lg overflow-hidden hidden">
+            <img src="" alt="Preview" class="w-full h-48 object-cover">
+          </div>
+          <p id="noPreview" class="text-gray-600 text-sm mt-2">Enter URL to see preview</p>
+        </div>
+        
+        <button type="submit" class="w-full btn-primary py-3 rounded-full font-bold">Add to Portfolio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Prices Modal -->
+  <div id="editPricesModal" class="modal fixed inset-0 z-[9999] items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+    <div class="glass rounded-2xl max-w-2xl w-full p-8 relative border border-white/10 bg-gray-900/90 max-h-[90vh] overflow-y-auto">
+      <button onclick="closeEditPricesModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      
+      <h3 class="font-display text-2xl font-bold mb-2 text-white">Edit Services & Prices</h3>
+      <p class="text-gray-400 text-sm mb-6">Modify service details and pricing</p>
+      
+      <form onsubmit="savePrices(event)" class="space-y-6" id="pricesForm">
+        <!-- Generated dynamically -->
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div id="orderModal" class="modal fixed inset-0 z-50 items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass rounded-2xl max-w-lg w-full p-8 relative border border-white/10 bg-gray-900/90" id="modalContent">
+      <button onclick="playClickSound(); closeOrderModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white hover-trigger">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <h3 class="font-display text-2xl font-bold mb-2 text-white">Quick Order</h3>
+      <p class="text-gray-400 text-sm mb-6">I'll contact you on Discord within 24 hours.</p>
+
+      <form onsubmit="submitQuickOrder(event)" class="space-y-4">
+        <input type="text" name="name" placeholder="Your Name" required class="form-input">
+        <input type="text" name="discord" placeholder="Discord: username#0000" required class="form-input">
+        <select name="service" id="modalService" required class="form-select" onchange="updateModalPrice()">
+          <option value="">Select service...</option>
+        </select>
+        <textarea name="details" rows="3" placeholder="Quick description..." required class="form-input"></textarea>
+
+        <div class="flex justify-between items-center p-3 rounded-lg bg-black/30 border border-white/10">
+          <span class="text-gray-400 text-sm">Price:</span>
+          <span id="modalPrice" class="font-bold text-primary">Select service</span>
+        </div>
+
+        <button type="submit" class="w-full btn-primary py-3 rounded-full font-bold hover-trigger" onmouseenter="playHoverSound()">Send Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="modal fixed inset-0 z-50 items-center justify-center p-4 bg-black/95 backdrop-blur-xl" onclick="playClickSound(); closeLightbox()">
+    <button class="absolute top-6 right-6 text-white hover:text-primary transition-colors hover-trigger">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <img id="lightboxImg" src="" alt="" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl border border-white/10">
+    <h3 id="lightboxTitle" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 font-display text-xl text-white bg-black/80 px-6 py-2 rounded-full"></h3>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="modal">
+    <div class="glass rounded-2xl p-8 text-center max-w-md w-full border border-primary/30 mx-auto my-auto bg-gray-900/90">
+      <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 class="font-display text-2xl font-bold mb-2 text-white">Order Sent!</h3>
+      <p class="text-gray-400 mb-6">Check your Discord DMs soon. I'll message you within 24 hours.</p>
+      <button onclick="playClickSound(); closeSuccessModal()" class="btn-primary px-8 py-3 rounded-full font-bold hover-trigger" onmouseenter="playHoverSound()">Awesome</button>
+    </div>
+  </div>
+
+  <!-- Save Status Notification -->
+  <div id="saveNotification" class="fixed top-24 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full font-bold z-[9999] hidden transition-all">
+    <span id="saveNotificationText"></span>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION - MongoDB Backend
+    // ==========================================
+    const API_URL = '/api/save-data';
+    const ADMIN_PASSWORD = 'Paxilard2024!';
+    let isAdminMode = false;
+    let siteData = { services: [], portfolio: [] };
+
+    // ==========================================
+    // AUDIO SYSTEM
+    // ==========================================
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    function playHoverSound() {
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      oscillator.connect(gainNode); gainNode.connect(audioContext.destination);
+      oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(300, audioContext.currentTime + 0.08);
+      gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.08);
+    }
+    function playClickSound() {
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      oscillator.connect(gainNode); gainNode.connect(audioContext.destination);
+      oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.1);
+      gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.1);
+    }
+
+    // ==========================================
+    // DATA LOADING FROM MONGODB
+    // ==========================================
+    async function loadData() {
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error('Failed to load');
+        siteData = await response.json();
+        renderServices();
+        renderPortfolio();
+        showNotification('Data loaded from database', 'bg-green-500');
+      } catch (error) {
+        console.error('Error loading data:', error);
+        showNotification('Error loading data. Using defaults.', 'bg-red-500');
+        // Use defaults if API fails
+        siteData = {
+          services: [
+            { id: 'logo', key: 'Logo / PFP', title: 'Logo / PFP', price: 10, desc: 'Custom profile pictures and logo designs.', image: 'https://i.postimg.cc/J4S6SdpY/IMG-2520-6-1.png', aspect: 'aspect-square', span: '' },
+            { id: 'thumbnails', key: 'Thumbnails', title: 'Thumbnails', price: 11, desc: 'High-CTR YouTube thumbnails designed to maximize clicks.', image: 'https://i.postimg.cc/25GPp7bh/imag1ne-teamtage.png', aspect: 'aspect-video', span: '' },
+            { id: 'banners', key: 'Banners', title: 'Banners', price: 15, desc: 'Twitter/X, YouTube, and Twitch banner designs.', image: 'https://i.postimg.cc/HxRmK9R5/ESPORT-CENTER-HEADER.png', aspect: 'aspect-[3/1]', span: '' },
+            { id: 'posters', key: 'Posters', title: 'Posters', price: 15, desc: 'Event posters, promotional graphics, and announcement designs.', image: 'https://i.postimg.cc/3JwNztkK/psosososs.png', aspect: 'aspect-[2/3]', span: '' },
+            { id: 'jerseys', key: 'Jerseys', title: 'Jerseys & Jersey Posters', price: 25, desc: 'Professional esports jersey designs and promotional jersey posters for teams and content creators.', image: 'https://i.postimg.cc/fTsjXnqf/dr-respect.png', aspect: '', span: 'md:col-span-2 lg:col-span-2 jersey-card' }
+          ],
+          portfolio: [
+            { id: 1, category: 'pfp', src: 'https://i.postimg.cc/J4S6SdpY/IMG-2520-6-1.png', label: 'PFP / Logo' },
+            { id: 2, category: 'pfp', src: 'https://i.postimg.cc/pT0kC09F/PFPFPFPFAS.png', label: 'PFP / Logo' },
+            { id: 3, category: 'pfp', src: 'https://i.postimg.cc/YSGXfBTt/1769759675828-KK4f-Pbo-Hd-Mpv-A9uxj-Nv898rx-K7J1bg-Kdo1PEP7Evjmz-U1EXV.png', label: 'PFP / Logo' },
+            { id: 4, category: 'pfp', src: 'https://i.postimg.cc/906dgsc4/white-pfpfpf.png', label: 'PFP / Logo' },
+            { id: 5, category: 'pfp', src: 'https://i.postimg.cc/DzpBdj4S/SFSFSF.png', label: 'PFP / Logo' },
+            { id: 6, category: 'jerseys', src: 'https://i.postimg.cc/fTsjXnqf/dr-respect.png', label: 'Jersey / Poster' },
+            { id: 7, category: 'jerseys', src: 'https://i.postimg.cc/ZqX651dS/JERSEY-POSTERR.png', label: 'Jersey / Poster' },
+            { id: 8, category: 'jerseys', src: 'https://i.postimg.cc/RVGfH3H0/GOLD-AND-WHITE-JERSEY-POSTER.png', label: 'Jersey / Poster' },
+            { id: 9, category: 'posters', src: 'https://i.postimg.cc/3JwNztkK/psosososs.png', label: 'Poster' },
+            { id: 10, category: 'posters', src: 'https://i.postimg.cc/d1vt66MM/WELCOMEM-POSTER-WLECOME.png', label: 'Poster' },
+            { id: 11, category: 'posters', src: 'https://i.postimg.cc/2ySjR5Sk/WELCOME-PSOETRRR.png', label: 'Poster' },
+            { id: 12, category: 'posters', src: 'https://i.postimg.cc/ZqPJWN9S/goodluck-poster.png', label: 'Poster' },
+            { id: 13, category: 'posters', src: 'https://i.postimg.cc/YqJ78RgX/3-PLAYER-POSTERRR.png', label: 'Poster' },
+            { id: 14, category: 'thumbnails', src: 'https://i.postimg.cc/25GPp7bh/imag1ne-teamtage.png', label: 'Thumbnail' },
+            { id: 15, category: 'thumbnails', src: 'https://i.postimg.cc/Y0GVWcXq/thumbnails-sss.png', label: 'Thumbnail' },
+            { id: 16, category: 'thumbnails', src: 'https://i.postimg.cc/br7506Mm/fortntie-thumbnail-1v1-purple-and-white.png', label: 'Thumbnail' },
+            { id: 17, category: 'banners', src: 'https://i.postimg.cc/HxRmK9R5/ESPORT-CENTER-HEADER.png', label: 'Banner' },
+            { id: 18, category: 'banners', src: 'https://i.postimg.cc/nh2JZJgR/mad-by-paxyy.png', label: 'Banner' },
+            { id: 19, category: 'banners', src: 'https://i.postimg.cc/SN0qfVcv/FINAL-POSTERRRRRR.png', label: 'Banner' },
+            { id: 20, category: 'banners', src: 'https://i.postimg.cc/RZdB9B2x/WTRETRETE.png', label: 'Banner' }
+          ]
+        };
+        renderServices();
+        renderPortfolio();
+      }
+    }
+
+    // ==========================================
+    // SAVE DATA TO MONGODB
+    // ==========================================
+    async function saveToDatabase() {
+      showNotification('Saving to database...', 'bg-blue-500');
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: ADMIN_PASSWORD, data: siteData })
+        });
+        
+        if (response.ok) {
+          showNotification('✅ Saved to database! Refresh to see changes.', 'bg-green-500');
+          return true;
+        } else {
+          throw new Error('Save failed');
+        }
+      } catch (error) {
+        console.error('Save error:', error);
+        showNotification('❌ Error saving. Check console.', 'bg-red-500');
+        return false;
+      }
+    }
+
+    function showNotification(text, bgClass) {
+      const notif = document.getElementById('saveNotification');
+      const notifText = document.getElementById('saveNotificationText');
+      notifText.textContent = text;
+      notif.className = `fixed top-24 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full font-bold z-[9999] transition-all ${bgClass} text-black`;
+      notif.classList.remove('hidden');
+      setTimeout(() => notif.classList.add('hidden'), 3000);
+    }
+
+    // ==========================================
+    // RENDER SERVICES
+    // ==========================================
+    function renderServices() {
+      const grid = document.getElementById('servicesGrid');
+      if (!siteData.services || siteData.services.length === 0) {
+        grid.innerHTML = '<div class="loading">No services found</div>';
+        return;
+      }
+      
+      grid.innerHTML = siteData.services.map(service => `
+        <div class="service-card overflow-hidden group hover-trigger ${service.span || ''}">
+          <span class="edit-indicator">EDIT MODE</span>
+          <div class="img-wrapper"><div class="img-container ${service.aspect}"><img src="${service.image}" alt="${service.title}"></div></div>
+          <div class="p-6">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-display text-xl font-bold text-white">${service.title}</h3>
+              <div class="flex items-center gap-2">
+                <span class="price-display price-tag px-3 py-1 rounded-full text-sm font-bold price-value" data-usd="${service.price}">$${service.price}</span>
+                <input type="number" class="price-edit" value="${service.price}" data-id="${service.id}" min="1" onchange="updateServicePrice('${service.id}', this.value)">
+              </div>
+            </div>
+            <p class="service-desc text-gray-400 text-sm mb-4">${service.desc}</p>
+            <textarea class="service-desc-edit" data-id="${service.id}" onchange="updateServiceDesc('${service.id}', this.value)">${service.desc}</textarea>
+            <button onclick="playClickSound(); selectService('${service.id}')" class="w-full py-2 border border-white/30 rounded-full hover:border-primary hover:text-primary transition-all text-sm uppercase tracking-wider font-semibold text-white hover-trigger service-order-btn">Order Now</button>
+          </div>
+        </div>
+      `).join('');
+      
+      updateServiceSelects();
+      updatePrices();
+    }
+
+    function updateServiceSelects() {
+      const options = siteData.services.map(s => `<option value="${s.key}">${s.title}</option>`).join('');
+      document.getElementById('formService').innerHTML = '<option value="">Select a service...</option>' + options;
+      document.getElementById('modalService').innerHTML = '<option value="">Select service...</option>' + options;
+    }
+
+    function updateServicePrice(id, newPrice) {
+      const service = siteData.services.find(s => s.id === id);
+      if (service) {
+        service.price = parseInt(newPrice) || 1;
+        renderServices();
+      }
+    }
+
+    function updateServiceDesc(id, newDesc) {
+      const service = siteData.services.find(s => s.id === id);
+      if (service) {
+        service.desc = newDesc;
+      }
+    }
+
+    // ==========================================
+    // RENDER PORTFOLIO
+    // ==========================================
+    function renderPortfolio() {
+      const grid = document.getElementById('workGrid');
+      if (!siteData.portfolio || siteData.portfolio.length === 0) {
+        grid.innerHTML = '<div class="loading">No portfolio items</div>';
+        return;
+      }
+      
+      grid.innerHTML = siteData.portfolio.map(item => {
+        let aspectClass = 'aspect-square';
+        if (item.category === 'thumbnails') aspectClass = 'aspect-video';
+        else if (item.category === 'banners') aspectClass = 'aspect-[3/1]';
+        else if (item.category === 'posters') aspectClass = 'aspect-[2/3]';
+        else if (item.category === 'jerseys') aspectClass = '';
+        
+        return `
+          <div class="work-card relative cursor-pointer group hover-trigger ${item.category === 'jerseys' ? 'jersey-card' : ''}" data-category="${item.category}" data-id="${item.id}" onclick="if(!event.target.closest('.delete-btn')) { playClickSound(); openLightbox('${item.src}', '${item.label}'); }" onmouseenter="playHoverSound()">
+            <button class="delete-btn hover-trigger" onclick="deleteWork(${item.id})" title="Delete">×</button>
+            <div class="img-wrapper">
+              <div class="img-container ${aspectClass}">
+                <img src="${item.src}" alt="${item.label}" loading="lazy">
+              </div>
+            </div>
+            <div class="work-overlay">
+              <span class="category-text">${item.label}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // ADMIN FUNCTIONS
+    // ==========================================
+    function openAdminLogin() {
+      document.getElementById('adminLoginModal').classList.add('active');
+      document.getElementById('adminPassword').focus();
+    }
+
+    function closeAdminLogin() {
+      document.getElementById('adminLoginModal').classList.remove('active');
+      document.getElementById('adminError').classList.add('hidden');
+      document.getElementById('adminPassword').value = '';
+    }
+
+    function checkAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPassword').value;
+      
+      if (input === ADMIN_PASSWORD) {
+        isAdminMode = true;
+        sessionStorage.setItem('paxilard_admin', 'true');
+        document.body.classList.add('admin-mode');
+        closeAdminLogin();
+        playClickSound();
+        showNotification('Admin Mode Activated', 'bg-green-500');
+      } else {
+        document.getElementById('adminError').classList.remove('hidden');
+        document.getElementById('adminPassword').value = '';
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminMode = false;
+      sessionStorage.removeItem('paxilard_admin');
+      document.body.classList.remove('admin-mode');
+      playClickSound();
+    }
+
+    function openAddWorkModal() {
+      document.getElementById('addWorkModal').classList.add('active');
+      document.getElementById('workImageUrl').value = '';
+      document.getElementById('workCategory').value = '';
+      document.getElementById('imagePreview').classList.add('hidden');
+      document.getElementById('noPreview').classList.remove('hidden');
+    }
+
+    function closeAddWorkModal() {
+      document.getElementById('addWorkModal').classList.remove('active');
+    }
+
+    // Preview image on URL input
+    document.getElementById('workImageUrl')?.addEventListener('input', function(e) {
+      const url = e.target.value;
+      const preview = document.getElementById('imagePreview');
+      const noPreview = document.getElementById('noPreview');
+      const img = preview.querySelector('img');
+      
+      if (url && url.match(/^https?:\/\/.+/)) {
+        img.src = url;
+        img.onload = function() {
+          preview.classList.remove('hidden');
+          noPreview.classList.add('hidden');
+        };
+        img.onerror = function() {
+          preview.classList.add('hidden');
+          noPreview.classList.remove('hidden');
+          noPreview.textContent = 'Invalid image URL';
+        };
+      } else {
+        preview.classList.add('hidden');
+        noPreview.classList.remove('hidden');
+        noPreview.textContent = 'Enter URL to see preview';
+      }
+    });
+
+    async function addNewWork(e) {
+      e.preventDefault();
+      const url = document.getElementById('workImageUrl').value;
+      const category = document.getElementById('workCategory').value;
+      
+      if (!url || !category) return;
+      
+      const labels = {
+        pfp: 'PFP / Logo',
+        thumbnails: 'Thumbnail',
+        banners: 'Banner',
+        posters: 'Poster',
+        jerseys: 'Jersey / Poster'
+      };
+      
+      const newItem = {
+        id: Date.now(),
+        category: category,
+        src: url,
+        label: labels[category]
+      };
+      
+      siteData.portfolio.push(newItem);
+      renderPortfolio();
+      closeAddWorkModal();
+      playClickSound();
+      
+      // Auto-save to database
+      await saveToDatabase();
+      
+      setTimeout(() => {
+        const newCard = document.querySelector(`[data-id="${newItem.id}"]`);
+        if (newCard) newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+
+    async function deleteWork(id) {
+      if (!confirm('Delete this item?')) return;
+      
+      siteData.portfolio = siteData.portfolio.filter(item => item.id !== id);
+      renderPortfolio();
+      playClickSound();
+      
+      // Auto-save to database
+      await saveToDatabase();
+    }
+
+    function openEditPricesModal() {
+      const form = document.getElementById('pricesForm');
+      form.innerHTML = '';
+      
+      siteData.services.forEach(service => {
+        const div = document.createElement('div');
+        div.className = 'p-4 rounded-lg bg-black/30 border border-white/10';
+        div.innerHTML = `
+          <div class="flex justify-between items-center mb-3">
+            <h4 class="font-bold text-white">${service.title}</h4>
+            <div class="flex items-center gap-2">
+              <span class="text-gray-400">$</span>
+              <input type="number" name="price_${service.id}" value="${service.price}" class="form-input w-20 text-center py-2" min="1" required>
+            </div>
+          </div>
+          <textarea name="desc_${service.id}" class="form-input text-sm" rows="2" placeholder="Service description...">${service.desc}</textarea>
+        `;
+        form.appendChild(div);
+      });
+      
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'submit';
+      saveBtn.className = 'w-full btn-primary py-3 rounded-full font-bold';
+      saveBtn.textContent = 'Save Changes';
+      form.appendChild(saveBtn);
+      
+      document.getElementById('editPricesModal').classList.add('active');
+    }
+
+    function closeEditPricesModal() {
+      document.getElementById('editPricesModal').classList.remove('active');
+    }
+
+    async function savePrices(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      
+      siteData.services.forEach(service => {
+        const newPrice = formData.get(`price_${service.id}`);
+        const newDesc = formData.get(`desc_${service.id}`);
+        if (newPrice) service.price = parseInt(newPrice);
+        if (newDesc) service.desc = newDesc;
+      });
+      
+      renderServices();
+      closeEditPricesModal();
+      playClickSound();
+      updatePrices();
+      
+      // Save to database
+      await saveToDatabase();
+    }
+
+    // ==========================================
+    // MAIN SITE FUNCTIONS
+    // ==========================================
+    function filterWork(category) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === category) btn.classList.add('active'); 
+        else btn.classList.remove('active');
+      });
+
+      document.querySelectorAll('.work-card').forEach(item => {
+        if (category === 'all' || item.dataset.category === category) {
+          item.style.display = '';
+          gsap.fromTo(item, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4 });
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    function selectService(serviceId) {
+      const service = siteData.services.find(s => s.id === serviceId);
+      if (service) {
+        const sel = document.getElementById('formService');
+        if (sel) { sel.value = service.key; updateFormPrice(); }
+        document.getElementById('order')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function updateFormPrice() {
+      const serviceKey = document.getElementById('formService')?.value;
+      const currency = document.getElementById('currencySelect')?.value || 'USD';
+      const service = siteData.services.find(s => s.key === serviceKey);
+      if (service) {
+        const converted = Math.round(service.price * (rates[currency] || 1));
+        document.getElementById('formPrice').textContent = `${symbols[currency] || '$'}${converted}`;
+      } else {
+        document.getElementById('formPrice').textContent = 'Select a service';
+      }
+    }
+
+    function updateModalPrice() {
+      const serviceKey = document.getElementById('modalService')?.value;
+      const currency = document.getElementById('currencySelect')?.value || 'USD';
+      const service = siteData.services.find(s => s.key === serviceKey);
+      if (service) {
+        const converted = Math.round(service.price * (rates[currency] || 1));
+        document.getElementById('modalPrice').textContent = `${symbols[currency] || '$'}${converted}`;
+      } else {
+        document.getElementById('modalPrice').textContent = 'Select service';
+      }
+    }
+
+    function openOrderModal() { document.getElementById('orderModal').classList.add('active'); }
+    function closeOrderModal() { document.getElementById('orderModal').classList.remove('active'); }
+    function openLightbox(src, title) { 
+      document.getElementById('lightboxImg').src = src; 
+      document.getElementById('lightboxTitle').textContent = title || ''; 
+      document.getElementById('lightbox').classList.add('active'); 
+      document.body.style.overflow = 'hidden'; 
+    }
+    function closeLightbox() { 
+      document.getElementById('lightbox').classList.remove('active'); 
+      document.body.style.overflow = 'auto'; 
+    }
+    function closeSuccessModal() { document.getElementById('successModal').classList.remove('active'); }
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden'); 
+      menu.classList.toggle('flex');
+    }
+
+    // Rates & symbols
+    const rates = { USD:1, AUD:1.52, NZD:1.67, GBP:0.79, EUR:0.92, CAD:1.36, JPY:149.50, SGD:1.34, CHF:0.88, SEK:10.35 };
+    const symbols = { USD:'$', AUD:'A$', NZD:'NZ$', GBP:'£', EUR:'€', CAD:'C$', JPY:'¥', SGD:'S$', CHF:'Fr', SEK:'kr' };
+
+    function updatePrices() {
+      const currency = document.getElementById('currencySelect').value;
+      const rate = rates[currency] || 1;
+      const symbol = symbols[currency] || '$';
+      document.getElementById('currentCurrency').textContent = currency;
+      document.querySelectorAll('.price-value').forEach(el => {
+        const usd = parseInt(el.dataset.usd, 10) || 0;
+        const converted = Math.round(usd * rate);
+        el.textContent = `${symbol}${converted}`;
+      });
+      updateFormPrice(); 
+      updateModalPrice();
+    }
+
+    // ==========================================
+    // CURSOR SYSTEM
+    // ==========================================
+    const customCursor = document.getElementById('customCursor');
+    const cursorDot = document.getElementById('cursorDot');
+    const cursorGlow = document.getElementById('cursorGlow');
+    let cursorX = 0, cursorY = 0, dotX = 0, dotY = 0;
+
+    document.addEventListener('mousemove', e => {
+      cursorX = e.clientX; 
+      cursorY = e.clientY;
+      customCursor.style.left = cursorX + 'px'; 
+      customCursor.style.top = cursorY + 'px';
+    });
+
+    function animateDot() {
+      dotX += (cursorX - dotX) * 0.2; 
+      dotY += (cursorY - dotY) * 0.2;
+      cursorDot.style.left = dotX + 'px'; 
+      cursorDot.style.top = dotY + 'px';
+      cursorGlow.style.left = dotX + 'px'; 
+      cursorGlow.style.top = dotY + 'px';
+      requestAnimationFrame(animateDot);
+    }
+    animateDot();
+
+    // Hover triggers
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('.hover-trigger, a, button, .work-card, .service-card, .filter-btn')) {
+        customCursor.classList.add('hover');
+      } else {
+        customCursor.classList.remove('hover');
+      }
+    });
+
+    // ==========================================
+    // GSAP ANIMATIONS
+    // ==========================================
+    gsap.registerPlugin(ScrollTrigger);
+
+    gsap.from("h1", {
+      y: 100, 
+      autoAlpha: 0, 
+      duration: 1, 
+      ease: "power4.out", 
+      delay: 0.2
+    });
+
+    // ==========================================
+    // WEBHOOK / ORDER SYSTEM
+    // ==========================================
+    const webhookURL = "https://discord.com/api/webhooks/1476331407868690696/pzU16Uuj8_IQ2Iv4Y_n0MyK9NTfZ7WRsnU1xiZAH1SRcJkvuUMzCn6tO6XFavQGMJrYR";
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      const currency = document.getElementById('currencySelect')?.value || 'USD';
+      const service = siteData.services.find(s => s.key === data.service);
+
+      const embed = {
+        title: "🎨 New GFX Order",
+        color: 0x00f0ff,
+        fields: [
+          { name: "👤 Name", value: data.name || "—", inline: true },
+          { name: "💬 Discord", value: data.discord || "—", inline: true },
+          { name: "📧 Email", value: data.email || "Not provided", inline: true },
+          { name: "🎨 Service", value: data.service || "—", inline: true },
+          { name: "💰 Price", value: (document.getElementById('formPrice')?.textContent || '') + ` (${currency})`, inline: true },
+          { name: "📝 Details", value: (data.details || '').substring(0,1000) },
+          { name: "🔗 References", value: data.references || "None" }
+        ],
+        timestamp: new Date().toISOString(),
+        footer: { text: "Paxilard GFX Orders" }
+      };
+
+      fetch(webhookURL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: "@everyone New order received!", embeds: [embed] })
+      }).then(() => {
+        document.getElementById('successModal').classList.add('active');
+        e.target.reset();
+        document.getElementById('formPrice').textContent = 'Select a service';
+      }).catch(() => {
+        document.getElementById('successModal').classList.add('active');
+        e.target.reset();
+        document.getElementById('formPrice').textContent = 'Select a service';
+      });
+    }
+
+    function submitQuickOrder(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      const currency = document.getElementById('currencySelect')?.value || 'USD';
+
+      const embed = {
+        title: "⚡ Quick Order",
+        color: 0x7000ff,
+        fields: [
+          { name: "👤 Name", value: data.name || "—", inline: true },
+          { name: "💬 Discord", value: data.discord || "—", inline: true },
+          { name: "🎨 Service", value: data.service || "—", inline: true },
+          { name: "💰 Price", value: (document.getElementById('modalPrice')?.textContent || '') + ` (${currency})`, inline: true },
+          { name: "📝 Details", value: data.details || "—" }
+        ],
+        timestamp: new Date().toISOString()
+      };
+
+      fetch(webhookURL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: "@everyone New quick order!", embeds: [embed] })
+      }).then(() => {
+        closeOrderModal();
+        document.getElementById('successModal').classList.add('active');
+        e.target.reset();
+      }).catch(() => {
+        closeOrderModal();
+        document.getElementById('successModal').classList.add('active');
+        e.target.reset();
+      });
+    }
+
+    // ==========================================
+    // INITIALIZATION
+    // ==========================================
+    window.addEventListener('load', function() {
+      // Check for saved admin session
+      const savedAdmin = sessionStorage.getItem('paxilard_admin');
+      if (savedAdmin === 'true') {
+        isAdminMode = true;
+        document.body.classList.add('admin-mode');
+      }
+      
+      // Load data from MongoDB
+      loadData();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { 
+        closeLightbox(); 
+        closeOrderModal(); 
+        closeSuccessModal(); 
+        closeAdminLogin();
+        closeAddWorkModal();
+        closeEditPricesModal();
+      }
+    });
+  </script>
+</body>
+</html>
